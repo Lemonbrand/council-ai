@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env
+council.db
+council.db-wal
+council.db-shm
+*.mp3
+*.wav
+*.webm
+/tmp/
+/audio/
+.pytest_cache/
