@@ -37,13 +37,18 @@ The search interface responds in whichever language you ask in.
 YouTube RSS (cron) → yt-dlp (audio) → Whisper (transcription)
   → Claude correction (glossary) → SQLite FTS5 (index)
   → Chat API (Claude RAG) → Cited answers with YouTube deep links
+
+Municipality website → curl (scrape) → pdftotext (extract)
+  → SQLite FTS5 (index) → Search returns both transcript + document results
 ```
+
+**Two data sources:** council-ai indexes both spoken and written council records. YouTube transcripts capture what was said. Official agenda/minutes PDFs capture consent items and formal motions that pass without verbal discussion. Search returns both, with citations distinguishing transcript sources (YouTube deep links) from document sources (PDF links).
 
 **Transcription accuracy:** Two-pass system. Whisper transcribes with a bilingual conditioning prompt. Claude corrects proper nouns using a municipality-specific glossary (councillor names, street names, bylaw numbers). The glossary grows automatically: each meeting adds newly discovered terms.
 
-**Search precision:** Each Whisper segment (5-30 seconds of speech) is indexed individually in FTS5. Search results link to YouTube at the exact second. Not 5-minute chunks. Not "somewhere in the middle." The exact moment.
+**Search precision:** Each Whisper segment (5-30 seconds of speech) is indexed individually in FTS5. Search results link to YouTube at the exact second. Not 5-minute chunks. Not "somewhere in the middle." The exact moment. Document sources link to the official PDF on the municipality's website.
 
-**Security:** Rate limiting (10/min per IP). Prompt injection detection. Off-topic filtering. Strict RAG: every claim must cite a transcript source. The system prompt cannot be overridden by user input. Designed for municipal liability (see: Air Canada chatbot precedent).
+**Security:** Rate limiting (10/min per IP). Prompt injection detection. Off-topic filtering. Strict RAG: every claim must cite a transcript or document source. The system prompt cannot be overridden by user input. Designed for municipal liability (see: Air Canada chatbot precedent).
 
 ## Quick start
 
@@ -59,6 +64,7 @@ cp .env.example .env
 # Install dependencies
 pip install yt-dlp
 # Ensure ffmpeg is installed: apt install ffmpeg / brew install ffmpeg
+# For agenda/minutes PDF support: apt install poppler-utils / brew install poppler
 
 # Initialize database
 python -c "from lib.db import init_db; init_db()"

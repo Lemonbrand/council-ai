@@ -76,11 +76,14 @@ TABLES = {
             end_seconds REAL,
             text TEXT NOT NULL,
             language TEXT,
+            source_type TEXT NOT NULL DEFAULT 'transcript',
             word_count INTEGER DEFAULT 0,
             created_at TEXT DEFAULT (datetime('now'))
         );
         CREATE INDEX IF NOT EXISTS idx_council_chunks_meeting
             ON council_chunks(meeting_id);
+        CREATE INDEX IF NOT EXISTS idx_council_chunks_source_type
+            ON council_chunks(source_type);
     """,
     "council_chunks_fts": """
         CREATE VIRTUAL TABLE IF NOT EXISTS council_chunks_fts
@@ -125,6 +128,23 @@ TABLES = {
             analysis_json TEXT,
             analyzed_at TEXT DEFAULT (datetime('now'))
         );
+    """,
+    "council_documents": """
+        CREATE TABLE IF NOT EXISTS council_documents (
+            id INTEGER PRIMARY KEY,
+            org_id INTEGER REFERENCES council_orgs(id),
+            meeting_id INTEGER REFERENCES council_meetings(id),
+            url TEXT UNIQUE NOT NULL,
+            doc_type TEXT NOT NULL,
+            meeting_date TEXT,
+            filename TEXT,
+            status TEXT NOT NULL DEFAULT 'discovered',
+            created_at TEXT DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_council_documents_org
+            ON council_documents(org_id, status);
+        CREATE INDEX IF NOT EXISTS idx_council_documents_date
+            ON council_documents(meeting_date);
     """,
     "council_notifications": """
         CREATE TABLE IF NOT EXISTS council_notifications (
